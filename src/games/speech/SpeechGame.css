@@ -1,0 +1,531 @@
+.speech {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+/* ---------- 상단 ---------- */
+
+.speech-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: 16px;
+}
+
+.speech-back {
+  display: block;
+  width: fit-content;
+  margin-bottom: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.speech-back:hover {
+  color: var(--accent);
+}
+
+.speech-stats {
+  display: flex;
+  gap: 20px;
+}
+
+.speech-stats dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.speech-stats dd {
+  font-size: 18px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.speech-stats dd.big {
+  font-size: 28px;
+  line-height: 1.1;
+  color: var(--accent);
+}
+
+.speech-stats dd small {
+  font-size: 14px;
+  color: #d9a400;
+}
+
+/* ---------- 무대 ---------- */
+
+.speech-stage {
+  position: relative;
+  width: 100%;
+  height: clamp(380px, 100vw, 520px);
+  max-height: max(380px, 64dvh);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--stage-a), var(--stage-b));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.speech.is-caught .speech-stage {
+  background: linear-gradient(180deg, #ffb3a7, #ffd9a8);
+  animation: speech-shake 0.25s linear 4;
+}
+
+@media (prefers-color-scheme: dark) {
+  .speech.is-caught .speech-stage {
+    background: linear-gradient(180deg, #6b1f1a, #5a3413);
+  }
+}
+
+.speech-msg {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+}
+
+/* 위엄과 의심 */
+
+.speech-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.speech-hud-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.speech-hud-label b {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.speech-dignity {
+  flex: 0 1 240px;
+}
+
+.speech-bar {
+  display: block;
+  height: 12px;
+  margin-top: 4px;
+  border: 2px solid #24281c;
+  border-radius: 999px;
+  background: #fff;
+  overflow: hidden;
+}
+
+.speech-bar > span {
+  display: block;
+  height: 100%;
+  transition: width 0.2s ease-out;
+}
+
+.speech-bar > .is-high {
+  background: #6f9b3c;
+}
+
+.speech-bar > .is-mid {
+  background: #e3b23c;
+}
+
+.speech-bar > .is-low {
+  background: #e2574c;
+}
+
+.speech-suspicion {
+  text-align: right;
+}
+
+.speech-suspicion span span {
+  font-size: 20px;
+  opacity: 0.22;
+  filter: grayscale(1);
+}
+
+.speech-suspicion span span.is-on {
+  opacity: 1;
+  filter: none;
+}
+
+/* 말풍선: 영준이 머리 오른쪽 위 */
+
+.speech-bubble {
+  position: absolute;
+  top: 70px;
+  left: calc(50% + 60px);
+  z-index: 2;
+  max-width: min(42%, 220px);
+  padding: 7px 13px;
+  border: 2px solid #24281c;
+  border-radius: 16px;
+  background: #fff;
+  color: #24281c;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.35;
+  word-break: keep-all;
+  animation: speech-pop 0.18s ease-out;
+  pointer-events: none;
+}
+
+/* 판정 글자: 박자 칸 위에 뜬다 */
+
+.speech-judge {
+  position: absolute;
+  left: 22%;
+  bottom: 86px;
+  z-index: 3;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  color: #fff;
+  -webkit-text-stroke: 1.5px #24281c;
+  transform: translateX(-50%);
+  animation: speech-float 0.6s ease-out forwards;
+  pointer-events: none;
+}
+
+.speech-judge.is-perfect {
+  font-size: 40px;
+  color: #ff5a7a;
+}
+
+.speech-judge.is-good {
+  color: #ffc93c;
+}
+
+.speech-judge.is-miss {
+  font-size: 22px;
+  color: #c9c9c9;
+}
+
+.speech-judge.is-whiff {
+  font-size: 22px;
+  color: #9ab0ff;
+}
+
+/* ---------- 자막 띠 ---------- */
+
+.speech-subs {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 72px;
+  background: #23261c;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* 박자 칸 */
+.speech-zone {
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 22%;
+  width: 64px;
+  border: 3px solid #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+  transform: translateX(-50%);
+}
+
+.speech-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 22%;
+  will-change: transform;
+}
+
+.speech-word {
+  position: absolute;
+  top: 50%;
+  color: #f2f2ea;
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+.speech-word.is-target {
+  padding: 2px 9px;
+  border-radius: 8px;
+  background: #ffd43b;
+  color: #24281c;
+  font-weight: 900;
+}
+
+.speech-word.is-perfect {
+  background: #ff5a7a;
+  color: #fff;
+  font-size: 22px;
+  animation: speech-wobble 0.35s ease-out;
+}
+
+.speech-word.is-good {
+  background: #ffa94d;
+  color: #24281c;
+}
+
+.speech-word.is-miss {
+  background: #5c5f55;
+  color: #b9bcae;
+}
+
+.speech-count {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  font-size: 34px;
+  font-weight: 900;
+}
+
+/* ---------- 카드 ---------- */
+
+.speech-card {
+  position: absolute;
+  top: calc(50% - 36px);
+  left: 50%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: min(calc(100% - 32px), 360px);
+  max-height: calc(100% - 100px);
+  padding: 18px 18px 16px;
+  border: 2px solid var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  text-align: center;
+  overflow-y: auto;
+  transform: translate(-50%, -50%);
+  animation: speech-card-in 0.22s ease-out;
+}
+
+.speech-card h2 {
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.speech-card p {
+  font-size: 14px;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.speech-card p b {
+  color: var(--text);
+}
+
+.speech-card mark {
+  padding: 0 4px;
+  border-radius: 4px;
+  background: #ffd43b;
+  color: #24281c;
+  font-weight: 800;
+}
+
+.speech-card-emoji {
+  font-size: 40px;
+  line-height: 1.1;
+}
+
+.speech-card-sub {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.speech-stars {
+  font-size: 34px;
+  line-height: 1;
+  letter-spacing: 4px;
+  color: #ffc21a;
+}
+
+.speech-stars .is-empty {
+  color: var(--surface-2);
+}
+
+.speech-quote {
+  font-size: 15px !important;
+  font-weight: 700;
+  color: var(--text) !important;
+}
+
+.speech-new {
+  margin-left: 6px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.speech-primary {
+  margin-top: 8px;
+  min-height: 44px;
+  padding: 8px 22px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--surface);
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.08s;
+}
+
+.speech-primary:active {
+  transform: scale(0.96);
+}
+
+/* ---------- 아래 버튼 ---------- */
+
+.speech-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.speech-tap {
+  flex: 1;
+  min-height: 64px;
+  border: 2px solid #24281c;
+  border-radius: 16px;
+  background: #ffd43b;
+  color: #24281c;
+  font-size: 20px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.05s;
+}
+
+.speech-tap small {
+  margin-left: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+.speech-tap:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.speech-tap:disabled {
+  background: var(--surface-2);
+  border-color: var(--border);
+  color: var(--muted);
+  cursor: default;
+}
+
+.speech-ghost {
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.speech-primary:focus-visible,
+.speech-tap:focus-visible,
+.speech-ghost:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ---------- 움직임 ---------- */
+
+@keyframes speech-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes speech-card-in {
+  from {
+    transform: translate(-50%, -46%);
+    opacity: 0;
+  }
+}
+
+@keyframes speech-float {
+  from {
+    transform: translate(-50%, 8px) scale(0.7);
+    opacity: 0;
+  }
+  25% {
+    transform: translate(-50%, 0) scale(1.1);
+    opacity: 1;
+  }
+  to {
+    transform: translate(-50%, -22px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes speech-wobble {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) rotate(0);
+  }
+  30% {
+    transform: translate(-50%, -62%) rotate(-6deg) scale(1.15);
+  }
+  65% {
+    transform: translate(-50%, -46%) rotate(4deg);
+  }
+}
+
+@keyframes speech-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .speech-word.is-perfect,
+  .speech.is-caught .speech-stage {
+    animation: none;
+  }
+}

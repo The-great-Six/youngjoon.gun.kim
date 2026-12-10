@@ -7,6 +7,11 @@ export type Mood =
   | 'shock'
   | 'angry'
   | 'sleepy'
+  /** 거만한 표정 (게임 3의 상병) */
+  | 'smug'
+
+/** 계급: 일병(pfc), 상병(cpl) */
+export type Rank = 'pfc' | 'cpl'
 
 /** 3D 모델에서 클릭된 부위 */
 export type Part =

@@ -15,10 +15,12 @@ import {
   SRGBColorSpace,
   type Vector3,
 } from 'three'
-import type { Facing, HitInfo, Mood, Part } from './types'
+import type { Facing, HitInfo, Mood, Part, Rank } from './types'
 
 interface Props {
   mood: Mood
+  /** 계급장. 기본은 일병 */
+  rank?: Rank
   /** 볼 빨개짐 (0~1) */
   blush?: number
   /** 이마의 딱밤 자국 */
@@ -104,8 +106,8 @@ function makeNameTag(): CanvasTexture {
   return t
 }
 
-/** 일병 계급장: 가로줄 두 개 */
-function makeRank(): CanvasTexture {
+/** 계급장: 일병은 가로줄 두 개, 상병은 세 개 */
+function makeRank(stripes: number): CanvasTexture {
   const [c, g] = canvas2d(96, 80)
   g.fillStyle = '#6f7d52'
   g.fillRect(0, 0, 96, 80)
@@ -113,8 +115,10 @@ function makeRank(): CanvasTexture {
   g.lineWidth = 6
   g.strokeRect(3, 3, 90, 74)
   g.fillStyle = '#1a1a1a'
-  g.fillRect(22, 24, 52, 11)
-  g.fillRect(22, 46, 52, 11)
+  const h = stripes > 2 ? 10 : 11
+  const gap = stripes > 2 ? 8 : 11
+  const top = (80 - stripes * h - (stripes - 1) * gap) / 2
+  for (let i = 0; i < stripes; i++) g.fillRect(22, top + i * (h + gap), 52, h)
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
   return t
@@ -132,7 +136,7 @@ function makeZ(): CanvasTexture {
   return t
 }
 
-function useMaterials() {
+function useMaterials(rank: Rank) {
   const m = useMemo(() => {
     const toon = (color: string) => new MeshToonMaterial({ color })
     const zMap = makeZ()
@@ -151,7 +155,7 @@ function useMaterials() {
       camoHat: new MeshToonMaterial({ map: makeCamo(4, 1) }),
       camoFlat: new MeshToonMaterial({ map: makeCamo(1, 1) }),
       nameTag: new MeshBasicMaterial({ map: makeNameTag() }),
-      rank: new MeshBasicMaterial({ map: makeRank() }),
+      rank: new MeshBasicMaterial({ map: makeRank(rank === 'cpl' ? 3 : 2) }),
       sweat: new MeshToonMaterial({ color: '#7cc7ff' }),
       steam: new MeshBasicMaterial({
         color: '#ffffff',
@@ -169,7 +173,7 @@ function useMaterials() {
         () => new SpriteMaterial({ map: zMap, transparent: true, depthWrite: false }),
       ),
     }
-  }, [])
+  }, [rank])
 
   useEffect(
     () => () => {
@@ -254,6 +258,17 @@ function Eye({ mood, m }: { mood: Mood; m: Mats }) {
           </mesh>
         </>
       )
+    case 'smug':
+      return (
+        <>
+          <mesh material={m.ink} position={[0, 0.012, 0.014]} rotation={[0, 0, PI / 2 + 0.12]}>
+            <capsuleGeometry args={[0.022, 0.15, 4, 8]} />
+          </mesh>
+          <mesh material={m.ink} position={[0.02, -0.03, 0.008]} scale={[1, 0.8, 0.35]}>
+            <sphereGeometry args={[0.045, 16, 12]} />
+          </mesh>
+        </>
+      )
     case 'hurt':
       return (
         <>
@@ -291,6 +306,7 @@ const BROW: Record<Mood, { tilt: number; raise: number; thick: number }> = {
   hurt: { tilt: -0.38, raise: 0, thick: 0.022 },
   angry: { tilt: 0.5, raise: -0.07, thick: 0.03 },
   sleepy: { tilt: -0.06, raise: 0, thick: 0.022 },
+  smug: { tilt: -0.08, raise: 0.05, thick: 0.024 },
 }
 
 function Mouth({ mood, m }: { mood: Mood; m: Mats }) {
@@ -351,6 +367,12 @@ function Mouth({ mood, m }: { mood: Mood; m: Mats }) {
             <boxGeometry args={[0.2, 0.03, 0.03]} />
           </mesh>
         </>
+      )
+    case 'smug':
+      return (
+        <mesh material={m.ink} position={[0.03, 0.04, 0.012]} rotation={[0, 0, PI * 1.28]}>
+          <torusGeometry args={[0.1, 0.02, 8, 16, PI * 0.55]} />
+        </mesh>
       )
     case 'sleepy':
       return (
@@ -460,9 +482,10 @@ function headRegion(p: Vector3): Part {
 const SKIN_COLOR = new Color(SKIN)
 const RAGE_COLOR = new Color('#f08a72')
 
-/** 3D 이영준 일병. R3F <Canvas> 안에 놓아서 쓴다. */
+/** 3D 이영준. R3F <Canvas> 안에 놓아서 쓴다. */
 export const Youngjoon = memo(function Youngjoon({
   mood,
+  rank = 'pfc',
   blush = 0,
   bump = false,
   fever = false,
@@ -471,7 +494,7 @@ export const Youngjoon = memo(function Youngjoon({
   followPointer = true,
   onHit,
 }: Props) {
-  const m = useMaterials()
+  const m = useMaterials(rank)
   const root = useRef<Group>(null)
   const squashG = useRef<Group>(null)
   const head = useRef<Group>(null)

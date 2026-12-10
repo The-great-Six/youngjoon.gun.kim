@@ -29,4 +29,12 @@ export const GAMES: GameEntry[] = [
     emoji: '🤫',
     component: lazy(() => import('./games/snoop/SnoopGame')),
   },
+  {
+    slug: 'game3',
+    number: 3,
+    title: '이영준 상병 괴롭히기',
+    desc: '상병 단 영준이의 첫 연설. 노란 단어가 박자 칸에 닿는 순간 탭해서 목소리에 삑사리를 내는 타이밍 게임.',
+    emoji: '🎤',
+    component: lazy(() => import('./games/speech/SpeechGame')),
+  },
 ]

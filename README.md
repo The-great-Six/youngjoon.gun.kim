@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | 게임 1 | 이영준 일병 괴롭히기 | 플레이 가능 |
 | 게임 2 | 영준이의 사생활 | 플레이 가능 |
+| 게임 3 | 이영준 상병 괴롭히기 | 시제품 (연설 1편) |
 
 Vite + React + TypeScript 위에 [three.js](https://threejs.org)와 [React Three Fiber](https://r3f.docs.pmnd.rs)를 얹었습니다. 캐릭터는 모델 파일 없이 구, 원기둥, 캡슐 같은 기본 도형을 코드로 조립했고, 효과음은 Web Audio로 냅니다.
 
@@ -43,6 +44,17 @@ npm run preview  # 빌드 결과 미리보기
 
 물건과 엔딩은 전부 지어낸 것입니다. 실제 인물의 개인 정보(연락처, 가족, 연애, 사진)는 넣지 않습니다.
 
+## 게임 3: 이영준 상병 괴롭히기
+
+상병을 단 영준이의 첫 연설에 삑사리를 내는 타이밍 게임입니다. 상병 계급장은 게임 3에서만 씁니다. 전체 기획은 [`docs/game3-plan.md`](docs/game3-plan.md)에 있고, 지금은 연설 1편(진급 소감)만 들어간 시제품입니다.
+
+- 자막이 오른쪽에서 왼쪽으로 흘러갑니다. **노란 단어**가 왼쪽 **박자 칸**에 닿는 순간 탭(클릭, Space, Enter)하면 삑사리가 납니다.
+- 칸 정중앙이면 **딱!**(위엄 -10, 200점), 칸 안이면 **좋아**(위엄 -6, 100점)입니다. 놓치면 위엄이 3 돌아옵니다.
+- 노란 단어가 없을 때 누르면 **헛방**입니다. 영준이가 두리번거리고 의심이 쌓이며, 세 번이면 들켜서 끝납니다.
+- 위엄이 깎일수록 거만한 표정에서 식은땀으로 바뀌고, 0이 되면 위엄 붕괴로 바로 별 3개입니다.
+- 끝까지 버티면 남은 위엄으로 별을 줍니다(70 이상 0개, 40 이상 1개, 그 아래 2개).
+- 최고 기록과 소리 설정은 브라우저 `localStorage`에 저장됩니다.
+
 ## 구조
 
 ```
@@ -51,8 +63,8 @@ src/
 ├── games.ts                       # 게임 목록. 새 게임은 여기에 한 줄 추가
 ├── pages/Home.tsx                 # 홈 화면 (게임 카드)
 ├── shared/
-│   ├── youngjoon/Youngjoon.tsx    # 두 게임이 같이 쓰는 3D 이영준 일병 (도형 조립, 표정 8종, 리액션, 부위 판정)
-│   ├── youngjoon/types.ts         # 표정, 부위, 리액션 타입
+│   ├── youngjoon/Youngjoon.tsx    # 게임들이 같이 쓰는 3D 이영준 (도형 조립, 계급장, 표정 9종, 리액션, 부위 판정)
+│   ├── youngjoon/types.ts         # 표정, 계급, 부위, 리액션 타입
 │   └── audio.ts                   # Web Audio 효과음 기본 함수
 ├── games/poke/                    # 게임 1
 │   ├── PokeGame.tsx               # 화면 구성, 클릭 처리, 드래그 회전
@@ -63,14 +75,23 @@ src/
 │       ├── useGame.ts             # 게임 상태(reducer), 저장/불러오기
 │       ├── view.ts                # 회전 상태
 │       └── sound.ts               # 효과음
-└── games/snoop/                   # 게임 2
-    ├── SnoopGame.tsx              # 화면 구성, 꾹 누르기 처리, 도감
-    ├── SnoopGame.css              # 레이아웃, 상태 표시, 카드
-    ├── components/SnoopScene.tsx  # 3D 무대 (영준이와 관물대)
+├── games/snoop/                   # 게임 2
+│   ├── SnoopGame.tsx              # 화면 구성, 꾹 누르기 처리, 도감
+│   ├── SnoopGame.css              # 레이아웃, 상태 표시, 카드
+│   ├── components/SnoopScene.tsx  # 3D 무대 (영준이와 관물대)
+│   └── game/
+│       ├── items.ts               # 물건 20종, 라인과 엔딩, 칸별 확률, 대사
+│       ├── useSnoop.ts            # 게임 상태(reducer), 돌아보는 타이밍, 저장/불러오기
+│       └── sound.ts               # 효과음
+└── games/speech/                  # 게임 3
+    ├── SpeechGame.tsx             # 화면 구성, 흘러가는 자막, 판정 글자, 결과 카드
+    ├── SpeechGame.css
+    ├── components/SpeechScene.tsx # 3D 무대 (연단 앞 상병 영준이)
     └── game/
-        ├── items.ts               # 물건 20종, 라인과 엔딩, 칸별 확률, 대사
-        ├── useSnoop.ts            # 게임 상태(reducer), 돌아보는 타이밍, 저장/불러오기
-        └── sound.ts               # 효과음
+        ├── speeches.ts            # 연설 대사, 노란 단어, 삑사리 글자
+        ├── balance.ts             # 판정 폭, 위엄 증감, 점수, 별, 대사
+        ├── useSpeech.ts           # 게임 상태(reducer), 박자 시계, 판정, 저장/불러오기
+        └── sound.ts               # 목소리, 삑사리, 효과음
 ```
 
-게임 1의 밸런스나 대사, 급소는 `src/games/poke/game/data.ts`에서, 게임 2의 물건과 엔딩, 확률은 `src/games/snoop/game/items.ts`에서 바꿉니다. 게임마다 따로 지연 로딩하므로 홈 화면은 가볍게 뜹니다.
+게임 1의 밸런스나 대사, 급소는 `src/games/poke/game/data.ts`에서, 게임 2의 물건과 엔딩, 확률은 `src/games/snoop/game/items.ts`에서, 게임 3의 연설 대사는 `src/games/speech/game/speeches.ts`, 판정 폭과 점수는 `src/games/speech/game/balance.ts`에서 바꿉니다. 게임마다 따로 지연 로딩하므로 홈 화면은 가볍게 뜹니다.
